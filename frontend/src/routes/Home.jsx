@@ -5,7 +5,8 @@ import { io } from "socket.io-client";
 import * as types from "../redux/appReducer/actionType";
 import { useDispatch } from "react-redux";
 
-const ENDPOINT = process.env.REACT_APP_API_ENDPOINT || `${window.location.protocol}//${window.location.hostname}:8080`;
+const DEFAULT_BACKEND_URL = "https://chat-app-backend-1gc9.onrender.com";
+const ENDPOINT = process.env.REACT_APP_API_ENDPOINT || (window.location.hostname === "localhost" ? `${window.location.protocol}//${window.location.hostname}:8080` : DEFAULT_BACKEND_URL);
 
 const Home = () => {
   const socketRef = useRef(null);

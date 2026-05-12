@@ -18,11 +18,12 @@ const allowedOrigins = [
   "http://10.105.137.11:3000",
   "http://10.105.137.11:3001",
   "http://10.105.137.11:3002",
-  "https://chat-app-ca.netlify.app"
+  "https://chat-app-ca.netlify.app",
+  "https://project-ghyql.vercel.app"
 ];
 
 app.use(cors({
-  origin: allowedOrigins,
+  origin: true,
   credentials: true
 }));
 
@@ -42,7 +43,8 @@ const server = app.listen(port, console.log("server is running at post = ", port
 
 const io = require("socket.io")(server, {
     cors: {
-        origin: allowedOrigins,
+        origin: true,
+        credentials: true
     },
 });
 

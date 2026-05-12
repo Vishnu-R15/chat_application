@@ -1,7 +1,8 @@
 import axios from "axios";
 import * as types from "./actionType";
 
-const END_POINT = process.env.REACT_APP_API_ENDPOINT || `${window.location.protocol}//${window.location.hostname}:8080`;
+const DEFAULT_BACKEND_URL = "https://chat-app-backend-1gc9.onrender.com";
+const END_POINT = process.env.REACT_APP_API_ENDPOINT || (window.location.hostname === "localhost" ? `${window.location.protocol}//${window.location.hostname}:8080` : DEFAULT_BACKEND_URL);
 
 const getErrorMessage = (error) => {
   return error?.response?.data?.error || error?.message || "Something went wrong";
