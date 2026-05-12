@@ -19,7 +19,7 @@
     "redux-thunk": "^2.4.2",
     "socket.io-client": "^4.7.1",
     "web-vitals": "^2.1.4"
-  },
+  }, 
   "scripts": {
     "start": "cross-env HOST=0.0.0.0 react-scripts start",
     "build": "CI=false react-scripts build",
