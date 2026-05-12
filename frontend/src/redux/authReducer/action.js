@@ -1,7 +1,11 @@
 import axios from "axios";
 import * as types from "./actionType";
 
-const END_POINT="https://chatc.onrender.com"
+const END_POINT = process.env.REACT_APP_API_ENDPOINT || `${window.location.protocol}//${window.location.hostname}:8080`;
+
+const getErrorMessage = (error) => {
+  return error?.response?.data?.error || error?.message || "Something went wrong";
+};
 
 //  sign up user / create account
 const createAccount = (user) => async (dispatch) => {
@@ -14,7 +18,7 @@ const createAccount = (user) => async (dispatch) => {
 
         dispatch({ type: types.SIGN_UP_REQUEST_SUCCESS, payload: result });
     } catch (error) {
-        dispatch({ type: types.SIGN_UP_REQUEST_FAILED, payload: error.response.data.error });
+        dispatch({ type: types.SIGN_UP_REQUEST_FAILED, payload: getErrorMessage(error) });
     }
 }
 
@@ -29,7 +33,7 @@ const signInAccount = (user) => async (dispatch) => {
         localStorage.setItem("chat-app-login-user-data", JSON.stringify(result.data));
         dispatch({ type: types.SIGN_IN_REQUEST_SUCCESS, payload: "Login Success." });
     } catch (error) {
-        dispatch({ type: types.SIGN_IN_REQUEST_FAILED, payload: error.response.data.error });
+        dispatch({ type: types.SIGN_IN_REQUEST_FAILED, payload: getErrorMessage(error) });
     }
 }
 
@@ -55,7 +59,7 @@ const updateUserData = (pic, token) => async (dispatch) => {
         localStorage.setItem("chat-app-login-user-data", JSON.stringify(result.data));
         dispatch({ type: types.UPDATE_USER_DATA_REQUEST_SUCCESS, payload: "User Data Update Successfully." });
     } catch (error) {
-        dispatch({ type: types.UPDATE_USER_DATA_REQUEST_FAILED, payload: error.response.data.error });
+        dispatch({ type: types.UPDATE_USER_DATA_REQUEST_FAILED, payload: getErrorMessage(error) });
     }
 }
 

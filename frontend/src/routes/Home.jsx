@@ -1,16 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import AllChats from "../components/Home/AllChats";
 import ChatBox from "../components/Home/ChatBox";
 import { io } from "socket.io-client";
 import * as types from "../redux/appReducer/actionType";
 import { useDispatch } from "react-redux";
 
-const ENDPOINT="https://chatc.onrender.com"
+const ENDPOINT = process.env.REACT_APP_API_ENDPOINT || `${window.location.protocol}//${window.location.hostname}:8080`;
 
 const Home = () => {
-  const [socketConnected, setSocketConnected] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const socket = io(ENDPOINT);
+  const socketRef = useRef(null);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -18,34 +16,42 @@ const Home = () => {
       localStorage.getItem("chat-app-login-user-data")
     );
 
-    socket.on("connect", () => {
-      setIsLoading(false);
-    });
+    if (!socketRef.current) {
+      socketRef.current = io(ENDPOINT, {
+        reconnection: true,
+        reconnectionDelay: 1000,
+        reconnectionDelayMax: 5000,
+        reconnectionAttempts: 5
+      });
+      
+      socketRef.current.on("connect", () => {
+        console.log("Socket connected");
+        socketRef.current.emit("setup", userData);
+      });
+      
+      socketRef.current.on("connection", () => {
+        console.log("Socket setup confirmed");
+      });
+      
+      socketRef.current.on("disconnect", () => {
+        console.log("Socket disconnected");
+      });
+      
+      dispatch({ type: types.WEB_SOCKET_CONNECTED, payload: socketRef.current });
+    }
 
-    socket.emit("setup", userData);
-    socket.on("connection", () => setSocketConnected(true));
-
-    dispatch({ type: types.WEB_SOCKET_CONNECTED, payload: socket });
-
-  }, []);
+    return () => {
+      // Don't disconnect on unmount to keep socket alive
+    };
+  }, [dispatch]);
 
   return (
     <div className="flex flex-wrap justify-between h-screen max-h-full">
       <div className="w-full h-full lg:w-1/4 bg-primary-400 hidden lg:block">
-        {/* Conditional rendering based on the socket connection status */}
-        {isLoading ? (
-          <p></p>
-        ) : (
-          <AllChats />
-        )}
+        <AllChats />
       </div>
       <div className="w-full h-full lg:w-3/4 bg-primary-400 p-4">
-        {/* Conditional rendering based on the socket connection status */}
-        {isLoading ? (
-          <p></p>
-        ) : (
-          <ChatBox />
-        )}
+        <ChatBox />
       </div>
     </div>
   );

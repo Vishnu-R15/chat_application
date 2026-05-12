@@ -1,19 +1,15 @@
-import React, { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { createSingleUserChat, getChats } from '../redux/appReducer/action';
+import React from 'react';
+import { useDispatch } from 'react-redux';
+import { createSingleUserChat } from '../redux/appReducer/action';
 
 const UserCard = ({ name, email, imageSrc, userId }) => {
 
   const dispatch = useDispatch();
 
   // create chat
-  const handelCreateChat = () => {
+  const handelCreateChat = async () => {
     dispatch(createSingleUserChat(userId));
   }
-
-  // useEffect(()=>{
-  //   dispatch(getChats())
-  // },[])
 
   return (
     <div onClick={handelCreateChat} className="bg-primary-100 cursor-pointer rounded-lg shadow-md mt-3 hover:shadow-lg hover:ring-2 hover:ring-primary-200 hover:bg-primary-200 transition-shadow duration-200">

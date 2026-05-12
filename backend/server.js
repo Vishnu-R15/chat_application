@@ -10,12 +10,27 @@ const cors = require('cors');
 const app = express();
 dotenv.config();
 connectionDB();
-app.use(cors());
+
+const allowedOrigins = [
+  "http://localhost:3000",
+  "http://localhost:3001",
+  "http://localhost:3002",
+  "http://10.105.137.11:3000",
+  "http://10.105.137.11:3001",
+  "http://10.105.137.11:3002",
+  "https://chat-app-ca.netlify.app"
+];
+
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true
+}));
 
 app.use(express.json());
 
 app.get("/", (req, res) => {
     console.log("welcome to chat app");
+    res.status(200).send("Welcome to chat app");
 })
 
 app.use("/api/user", userRoutes);
@@ -27,7 +42,7 @@ const server = app.listen(port, console.log("server is running at post = ", port
 
 const io = require("socket.io")(server, {
     cors: {
-        origin: "https://chat-app-ca.netlify.app", 
+        origin: allowedOrigins,
     },
 });
 
@@ -47,9 +62,8 @@ io.on("connection", (socket) => {
         if (!chat.users) return console.log("chat user not defined");
 
         chat.users.forEach(user => {
-            if (user != newMessageRec.sender._id) {
-                socket.in(user).emit("message received", newMessageRec);
-            }
+            const userId = user && user._id ? String(user._id) : String(user);
+            io.to(userId).emit("message received", newMessageRec);
         });
     });
 

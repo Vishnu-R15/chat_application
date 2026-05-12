@@ -1,7 +1,11 @@
 import axios from "axios";
 import * as types from "./actionType";
 
-const END_POINT = "https://chatc.onrender.com"
+const END_POINT = process.env.REACT_APP_API_ENDPOINT || `${window.location.protocol}//${window.location.hostname}:8080`;
+
+const getErrorMessage = (error) => {
+  return error?.response?.data?.error || error?.message || "Something went wrong";
+};
 
 const jwtToken = () => {
   const userData = JSON.parse(localStorage.getItem("chat-app-login-user-data"));
@@ -40,9 +44,14 @@ const createSingleUserChat = (userId) => async (dispatch) => {
 
     localStorage.setItem("chat-app-single-user-chat", JSON.stringify(result.data));
     dispatch({ type: types.SINGLE_CHAT_CREATE_SUCCESS, payload: result.data });
+    dispatch({ type: types.SELECT_USER_FOR_CHAT, payload: result.data });
+    dispatch(getMessage(result.data._id));
+    dispatch(getChats());
 
+    return result.data;
   } catch (error) {
     dispatch({ type: types.SINGLE_CHAT_CREATE_FAIL });
+    return null;
   }
 }
 
@@ -58,7 +67,7 @@ const getChats = () => async (dispatch) => {
     })
     dispatch({ type: types.ALL_CHATS_REQUEST_SUCCESS, payload: result.data });
   } catch (error) {
-    dispatch({ type: types.ALL_CHATS_REQUEST_FAIL, payload: error.response.data.error });
+    dispatch({ type: types.ALL_CHATS_REQUEST_FAIL, payload: getErrorMessage(error) });
   }
 }
 

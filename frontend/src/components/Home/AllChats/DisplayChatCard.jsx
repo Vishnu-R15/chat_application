@@ -12,7 +12,9 @@ const DisplayChatCard = ({ item }) => {
   const handelSelectUserForChat = () => {
     dispatch(selectUserForChat(item));
     dispatch(getMessage(item._id));
-    webSocket.emit("join chat", item._id)
+    if (webSocket && typeof webSocket.emit === 'function') {
+      webSocket.emit("join chat", item._id);
+    }
   };
 
   // Find the user from item that doesn't match the _id in parsedData

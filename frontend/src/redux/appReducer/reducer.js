@@ -45,13 +45,13 @@ const initialState = {
     getMessageProcessing: false,
     getMessageSuccess: false,
     getMessageFail: false,
-    getMessageData: {},
+    getMessageData: [],
 
     selectedUserForChat: null,
 
     notficationsMessages: [],
 
-    webSocket: "",
+    webSocket: null,
 }
 
 export const reducer = (state = initialState, action) => {
